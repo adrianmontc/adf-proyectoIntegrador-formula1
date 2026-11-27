@@ -1,0 +1,72 @@
+{
+	"name": "dw_bronze_results_sql",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "sql_dw_formula1",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "sql"
+		},
+		"annotations": [],
+		"type": "AzureSqlTable",
+		"schema": [
+			{
+				"name": "result_id",
+				"type": "nvarchar"
+			},
+			{
+				"name": "race_id",
+				"type": "nvarchar"
+			},
+			{
+				"name": "driver_id",
+				"type": "nvarchar"
+			},
+			{
+				"name": "constructor_id",
+				"type": "nvarchar"
+			},
+			{
+				"name": "grid_position",
+				"type": "nvarchar"
+			},
+			{
+				"name": "final_position",
+				"type": "nvarchar"
+			},
+			{
+				"name": "position_order",
+				"type": "nvarchar"
+			},
+			{
+				"name": "points",
+				"type": "nvarchar"
+			},
+			{
+				"name": "laps_completed",
+				"type": "nvarchar"
+			},
+			{
+				"name": "race_time_ms",
+				"type": "nvarchar"
+			},
+			{
+				"name": "fastest_lap_time",
+				"type": "nvarchar"
+			},
+			{
+				"name": "fastest_lap_speed_kph",
+				"type": "nvarchar"
+			},
+			{
+				"name": "status_id",
+				"type": "nvarchar"
+			}
+		],
+		"typeProperties": {
+			"schema": "bronze",
+			"table": "results"
+		}
+	}
+}
