@@ -1,0 +1,17 @@
+{
+	"name": "sql_dw_formula1",
+	"type": "Microsoft.DataFactory/factories/linkedservices",
+	"properties": {
+		"annotations": [],
+		"type": "AzureSqlDatabase",
+		"typeProperties": {
+			"server": "sql-ucb-server-formula1-69526914.database.windows.net",
+			"database": "dw_formula_1",
+			"encrypt": "mandatory",
+			"trustServerCertificate": false,
+			"authenticationType": "SQL",
+			"userName": "adrian",
+			"encryptedCredential": "ew0KICAiVmVyc2lvbiI6ICIyMDE3LTExLTMwIiwNCiAgIlByb3RlY3Rpb25Nb2RlIjogIktleSIsDQogICJTZWNyZXRDb250ZW50VHlwZSI6ICJQbGFpbnRleHQiLA0KICAiQ3JlZGVudGlhbElkIjogIkRBVEFGQUNUT1JZQEZGQTZBMEU4LTRDQUYtNDNCNC1CNzQxLTU0ODFDMDZCRDNGNl9hMGYwMDU2Yy1mMjkyLTQ0NDItYmJlYy0xNDFkYmU3NTk4ZGYiDQp9"
+		}
+	}
+}
