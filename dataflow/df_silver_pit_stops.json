@@ -1,0 +1,88 @@
+{
+	"name": "df_silver_pit_stops",
+	"properties": {
+		"folder": {
+			"name": "silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "dw_bronze_pit_stops_sql",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "dw_silver_pit_stops_sql",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				},
+				{
+					"name": "filter1"
+				},
+				{
+					"name": "aggregate1"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          race_id as string,",
+				"          driver_id as string,",
+				"          stop_number as string,",
+				"          lap_number as string,",
+				"          duration_ms as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source1 derive(race_id = toInteger(trim(race_id)),",
+				"          driver_id = toInteger(trim(driver_id)),",
+				"          stop_number = iif(toShort(trim(stop_number)) > toShort(trim(lap_number)), toShort(trim(lap_number)), toShort(trim(stop_number))),",
+				"          lap_number = iif(toShort(trim(stop_number)) > toShort(trim(lap_number)), toShort(trim(stop_number)), toShort(trim(lap_number))),",
+				"          duration_ms = toInteger(trim(duration_ms))) ~> derivedColumn1",
+				"derivedColumn1 filter(!isNull(race_id) && !isNull(driver_id) && !isNull(stop_number) && !isNull(lap_number) && !isNull(duration_ms) && stop_number >= 1 && stop_number <= 255 && lap_number >= 1 && duration_ms > 0) ~> filter1",
+				"filter1 aggregate(groupBy(race_id,",
+				"          driver_id,",
+				"          stop_number),",
+				"     lap_number = first(lap_number),",
+				"          duration_ms = first(duration_ms)) ~> aggregate1",
+				"aggregate1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          race_id as integer,",
+				"          driver_id as integer,",
+				"          stop_number as integer,",
+				"          lap_number as integer,",
+				"          duration_ms as integer",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          race_id,",
+				"          driver_id,",
+				"          stop_number,",
+				"          lap_number,",
+				"          duration_ms",
+				"     )) ~> sink1"
+			]
+		}
+	}
+}

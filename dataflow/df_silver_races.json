@@ -1,0 +1,88 @@
+{
+	"name": "df_silver_races",
+	"properties": {
+		"folder": {
+			"name": "silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "dw_bronze_races_sql",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "dw_silver_races_sql",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				},
+				{
+					"name": "filter1"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          race_id as string,",
+				"          season_year as string,",
+				"          round_number as string,",
+				"          circuit_id as string,",
+				"          race_name as string,",
+				"          race_date as string,",
+				"          race_time_utc as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source1 derive(race_id = toInteger(trim(race_id)),",
+				"          season_year = toShort(trim(season_year)),",
+				"          round_number = toShort(trim(round_number)),",
+				"          circuit_id = toInteger(trim(circuit_id)),",
+				"          race_name = initCap(trim(race_name)),",
+				"          race_date = coalesce(toDate(trim(race_date), 'yyyy-MM-dd'), toDate(trim(race_date), 'dd/MM/yyyy'), toDate(trim(race_date), 'MM-dd-yyyy'), toDate(trim(race_date), 'dd-MMM-yyyy'), toDate(trim(race_date), 'yyyy/MM/dd')),",
+				"          race_time_utc = iif(trim(race_time_utc) == '\\\\N' || trim(race_time_utc) == '', toString(null()), trim(race_time_utc))) ~> derivedColumn1",
+				"derivedColumn1 filter(!isNull(race_id) && !isNull(season_year) && !isNull(round_number) && !isNull(circuit_id) && !isNull(race_name) && !isNull(race_date)) ~> filter1",
+				"filter1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          race_id as integer,",
+				"          season_year as integer,",
+				"          round_number as integer,",
+				"          circuit_id as integer,",
+				"          race_name as string,",
+				"          race_date as date,",
+				"          race_time_utc as timestamp",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          race_id,",
+				"          season_year,",
+				"          round_number,",
+				"          circuit_id,",
+				"          race_name,",
+				"          race_date,",
+				"          race_time_utc",
+				"     )) ~> sink1"
+			]
+		}
+	}
+}

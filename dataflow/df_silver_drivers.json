@@ -1,0 +1,93 @@
+{
+	"name": "df_silver_drivers",
+	"properties": {
+		"folder": {
+			"name": "silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "dw_bronze_drivers_sql",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "dw_silver_drivers_sql",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				},
+				{
+					"name": "filter1"
+				},
+				{
+					"name": "aggregate1"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          driver_id as string,",
+				"          driver_ref as string,",
+				"          permanent_number as string,",
+				"          driver_code as string,",
+				"          forename as string,",
+				"          surname as string,",
+				"          dob as string,",
+				"          nationality as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source1 derive(driver_id = toInteger(trim(driver_id)),",
+				"          driver_ref = lower(trim(driver_ref)),",
+				"          permanent_number = iif(isNull(permanent_number) || trim(permanent_number) == '' || trim(permanent_number) == '\\\\N', toShort(null()), toShort(trim(permanent_number))),",
+				"          driver_code = iif(isNull(driver_code) || trim(driver_code) == '' || trim(driver_code) == '\\\\N', toString(null()), upper(trim(driver_code))),",
+				"          forename = iif(lower(trim(forename)) == trim(forename) || upper(trim(forename)) == trim(forename), initCap(lower(trim(forename))), trim(forename)),",
+				"          surname = iif(lower(trim(surname)) == trim(surname) || upper(trim(surname)) == trim(surname), initCap(lower(trim(surname))), trim(surname)),",
+				"          dob = coalesce(toDate(trim(dob), 'yyyy-MM-dd'), toDate(trim(dob), 'yyyy/MM/dd'), toDate(trim(dob), 'dd/MM/yyyy'), toDate(trim(dob), 'MM-dd-yyyy'), toDate(trim(dob), 'dd-MMM-yyyy')),",
+				"          nationality = iif(isNull(nationality) || trim(nationality) == '' || trim(nationality) == '\\\\N', 'Unknown', iif(trim(nationality) == 'Argentinian', 'Argentine', iif(lower(trim(nationality)) == trim(nationality) || upper(trim(nationality)) == trim(nationality), initCap(lower(trim(nationality))), trim(nationality))))) ~> derivedColumn1",
+				"derivedColumn1 filter(!isNull(driver_id)) ~> filter1",
+				"filter1 aggregate(groupBy(driver_id),",
+				"     driver_ref = first(driver_ref),",
+				"          permanent_number = first(permanent_number),",
+				"          driver_code = first(driver_code),",
+				"          forename = first(forename),",
+				"          surname = first(surname),",
+				"          dob = first(dob),",
+				"          nationality = first(nationality)) ~> aggregate1",
+				"aggregate1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          driver_id as integer,",
+				"          driver_ref as string,",
+				"          permanent_number as integer,",
+				"          driver_code as string,",
+				"          forename as string,",
+				"          surname as string,",
+				"          dob as date,",
+				"          nationality as string",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError') ~> sink1"
+			]
+		}
+	}
+}

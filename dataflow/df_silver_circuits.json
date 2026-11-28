@@ -1,0 +1,92 @@
+{
+	"name": "df_silver_circuits",
+	"properties": {
+		"folder": {
+			"name": "silver"
+		},
+		"type": "MappingDataFlow",
+		"typeProperties": {
+			"sources": [
+				{
+					"dataset": {
+						"referenceName": "dw_bronze_circuits_sql",
+						"type": "DatasetReference"
+					},
+					"name": "source1"
+				}
+			],
+			"sinks": [
+				{
+					"dataset": {
+						"referenceName": "dw_silver_circuits_sql",
+						"type": "DatasetReference"
+					},
+					"name": "sink1"
+				}
+			],
+			"transformations": [
+				{
+					"name": "derivedColumn1"
+				},
+				{
+					"name": "filter1"
+				}
+			],
+			"scriptLines": [
+				"source(output(",
+				"          circuit_id as string,",
+				"          circuit_ref as string,",
+				"          circuit_name as string,",
+				"          location as string,",
+				"          country as string,",
+				"          latitude as string,",
+				"          longitude as string,",
+				"          altitude_m as string",
+				"     ),",
+				"     allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     isolationLevel: 'READ_UNCOMMITTED',",
+				"     format: 'table') ~> source1",
+				"source1 derive(circuit_id = toInteger(trim(circuit_id)),",
+				"          circuit_ref = lower(trim(circuit_ref)),",
+				"          circuit_name = trim(circuit_name),",
+				"          location = iif(   trim(location) == upper(trim(location)) || trim(location) == lower(trim(location)),   initCap(trim(location)),   trim(location) ),",
+				"          country = case(   upper(trim(country)) == 'UNITED STATES', 'USA',   upper(trim(country)) == 'USA', 'USA',   upper(trim(country)) == 'UK', 'UK',   upper(trim(country)) == 'UAE', 'UAE',   initCap(trim(country)) ),",
+				"          latitude = toDecimal(trim(latitude), 9, 6),",
+				"          longitude = toDecimal(trim(longitude), 9, 6),",
+				"          altitude_m = iif(   isNull(altitude_m) || trim(altitude_m) == '' || upper(trim(altitude_m)) == 'N/A' || trim(altitude_m) == '\\\\N',   toInteger(null()),   toInteger(trim(altitude_m)) )) ~> derivedColumn1",
+				"derivedColumn1 filter(!isNull(circuit_id)) ~> filter1",
+				"filter1 sink(allowSchemaDrift: true,",
+				"     validateSchema: false,",
+				"     input(",
+				"          circuit_id as integer,",
+				"          circuit_ref as string,",
+				"          circuit_name as string,",
+				"          location as string,",
+				"          country as string,",
+				"          latitude as decimal(9,6),",
+				"          longitude as decimal(9,6),",
+				"          altitude_m as integer",
+				"     ),",
+				"     deletable:false,",
+				"     insertable:true,",
+				"     updateable:false,",
+				"     upsertable:false,",
+				"     format: 'table',",
+				"     skipDuplicateMapInputs: true,",
+				"     skipDuplicateMapOutputs: true,",
+				"     errorHandlingOption: 'stopOnFirstError',",
+				"     mapColumn(",
+				"          circuit_id,",
+				"          circuit_ref,",
+				"          circuit_name,",
+				"          location,",
+				"          country,",
+				"          latitude,",
+				"          longitude,",
+				"          altitude_m",
+				"     )) ~> sink1"
+			]
+		}
+	}
+}
