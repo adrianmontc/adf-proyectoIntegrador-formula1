@@ -173,7 +173,7 @@
 				"userProperties": [],
 				"typeProperties": {
 					"dataflow": {
-						"referenceName": "df_bronze_races",
+						"referenceName": "df_silver_races",
 						"type": "DataFlowReference"
 					},
 					"compute": {
