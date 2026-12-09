@@ -1,0 +1,25 @@
+{
+	"name": "fact_race_results",
+	"properties": {
+		"linkedServiceName": {
+			"referenceName": "sa_formula1",
+			"type": "LinkedServiceReference"
+		},
+		"folder": {
+			"name": "goldout"
+		},
+		"annotations": [],
+		"type": "DelimitedText",
+		"typeProperties": {
+			"location": {
+				"type": "AzureBlobFSLocation",
+				"fileSystem": "gold-out"
+			},
+			"columnDelimiter": ",",
+			"escapeChar": "\\",
+			"firstRowAsHeader": true,
+			"quoteChar": "\""
+		},
+		"schema": []
+	}
+}
